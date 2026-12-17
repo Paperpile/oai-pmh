@@ -281,6 +281,15 @@ describe('OaiPmh with stubbed responses', () => {
       record.header.setSpec.should.eql(['cs', 'math'])
     })
 
+    // fast-xml-parser 4.5.4 to 4.5.7 reject a document with more than 1000 entities
+    it('should parse a page with thousands of entities', async () => {
+      const records = Array.from({ length: 2000 }, (_, index) => recordXml(`a &amp; b &lt; ${index}`))
+      stubResponse(true, 200, oaiXml(`<ListRecords>${records.join('')}</ListRecords>`))
+      const identifiers = await listRecordIdentifiers({ metadataPrefix: 'oai_dc' })
+      identifiers.should.have.length(2000)
+      identifiers[1999].should.equal('a & b < 1999')
+    })
+
     // other packages import the parser from this path
     it('should parse the same way when the parser is used directly', async () => {
       const parsed = await parseOaiPmhXml(oaiXml(`<GetRecord>${recordXml('id1')}</GetRecord>`))
@@ -351,7 +360,7 @@ describe('OaiPmh with stubbed responses', () => {
 
     it('should encode the resumption token like before', async () => {
       const stub = nock(host)
-        .get("/oai?verb=ListRecords&resumptionToken=a%20b%2Fc%3D%3D%28d%29%2A%21%27")
+        .get('/oai?verb=ListRecords&resumptionToken=a%20b%2Fc%3D%3D%28d%29%2A%21%27')
         .reply(200, oaiXml(`<ListRecords>${recordXml('id1')}</ListRecords>`))
       await new OaiPmh(baseUrl).request({
         url: baseUrl,
