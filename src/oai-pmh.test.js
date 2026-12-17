@@ -323,7 +323,8 @@ describe('OaiPmh with stubbed responses', () => {
 
     // callers retry on the error code of a failed connection
     it('should reject with the error code of a failed connection', async () => {
-      nock(host).get('/oai').query(true).replyWithError({ code: 'ECONNRESET', message: 'socket hang up' })
+      const connectionError = Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' })
+      nock(host).get('/oai').query(true).replyWithError(connectionError)
       await getRecord().should.be.rejectedWith({ code: 'ECONNRESET' })
     })
   })
@@ -346,6 +347,49 @@ describe('OaiPmh with stubbed responses', () => {
         .reply(200, oaiXml('<Identify><repositoryName>Some repository</repositoryName></Identify>'))
       await new OaiPmh(baseUrl, { userAgent: 'some-crawler/1.0' }).identify()
       stub.isDone().should.equal(true)
+    })
+
+    it('should encode the resumption token like before', async () => {
+      const stub = nock(host)
+        .get("/oai?verb=ListRecords&resumptionToken=a%20b%2Fc%3D%3D%28d%29%2A%21%27")
+        .reply(200, oaiXml(`<ListRecords>${recordXml('id1')}</ListRecords>`))
+      await new OaiPmh(baseUrl).request({
+        url: baseUrl,
+        qs: { verb: 'ListRecords', resumptionToken: "a b/c==(d)*!'" }
+      })
+      stub.isDone().should.equal(true)
+    })
+
+    it('should leave out arguments without value', async () => {
+      const stub = nock(host)
+        .get('/oai?verb=ListMetadataFormats')
+        .reply(200, oaiXml('<ListMetadataFormats><metadataFormat><metadataPrefix>oai_dc</metadataPrefix></metadataFormat></ListMetadataFormats>'))
+      await new OaiPmh(baseUrl).listMetadataFormats()
+      stub.isDone().should.equal(true)
+    })
+
+    it('should keep a query that is part of the base URL', async () => {
+      const stub = nock(host)
+        .get('/oai?key=secret&verb=Identify')
+        .reply(200, oaiXml('<Identify><repositoryName>Some repository</repositoryName></Identify>'))
+      await new OaiPmh(`${baseUrl}?key=secret`).identify()
+      stub.isDone().should.equal(true)
+    })
+
+    it('should follow a redirect', async () => {
+      nock(host).get('/oai').query(true).reply(301, '', { Location: 'https://new.example.org/oai?verb=Identify' })
+      nock('https://new.example.org')
+        .get('/oai?verb=Identify')
+        .reply(200, oaiXml('<Identify><repositoryName>Some repository</repositoryName></Identify>'))
+      const res = await new OaiPmh(baseUrl).identify()
+      res.repositoryName.should.equal('Some repository')
+    })
+
+    it('should give up on a redirect loop', async () => {
+      nock(host).get('/oai').query(true).reply(302, '', { Location: '/oai?verb=Identify' }).persist()
+      await new OaiPmh(baseUrl).identify().should.be.rejectedWith({
+        message: `More than 10 redirects, stopped at ${baseUrl}?verb=Identify`
+      })
     })
 
     const retryAfterValues = [

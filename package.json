@@ -30,7 +30,7 @@
   "homepage": "https://github.com/paperhive/oai-pmh#readme",
   "devDependencies": {
     "mocha": "^12",
-    "nock": "^10.0.6",
+    "nock": "^14",
     "nyc": "^18",
     "should": "^13.2.3",
     "standard": "^17"
@@ -38,8 +38,7 @@
   "dependencies": {
     "commander": "^2.19.0",
     "fast-xml-parser": "^4.5.7",
-    "lodash": "^4.18.0",
-    "request": "^2.88.0"
+    "lodash": "^4.18.0"
   },
   "standard": {
     "env": [
