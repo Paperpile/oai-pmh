@@ -1,1 +1,14 @@
-[]
+[
+    {
+        "scope": "http://export.arxiv.org:80",
+        "method": "GET",
+        "path": "/oai2?verb=ListMetadataFormats&identifier=oai%3AarXiv.org%3Alolcat",
+        "body": "",
+        "status": 200,
+        "response": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OAI-PMH xmlns=\"http://www.openarchives.org/OAI/2.0/\">\n<responseDate>2018-06-21T14:30:12Z</responseDate>\n<request verb=\"ListMetadataFormats\" identifier=\"oai:arXiv.org:lolcat\">http://export.arxiv.org/oai2</request>\n<error code=\"idDoesNotExist\">Nothing known about identifier 'oai:arXiv.org:lolcat'.</error>\n</OAI-PMH>\n",
+        "rawHeaders": [
+            "Content-Type",
+            "text/xml"
+        ]
+    }
+]

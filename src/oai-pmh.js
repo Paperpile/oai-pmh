@@ -1,9 +1,8 @@
 const { assign, get } = require('lodash')
-const request = require('request')
-const { promisify } = require('util')
 
 const pkg = require('../package.json')
 const { OaiPmhError } = require('./errors')
+const { httpGet } = require('./httpGet')
 const { getOaiListItems } = require('./oai-pmh-list')
 const { parseOaiPmhXml } = require('./oai-pmh-xml')
 const { sleep } = require('./utils')
@@ -30,7 +29,7 @@ class OaiPmh {
 
     // loop until request succeeds (with retry: true)
     do {
-      res = await promisify(request)({
+      res = await httpGet({
         ...options,
         headers: {
           ...(options.headers || {}),
