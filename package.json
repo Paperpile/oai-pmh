@@ -7,8 +7,7 @@
     "cover": "nyc npm test",
     "lint": "standard",
     "test": "mocha -r should 'src/**/*.test.js' 'test/**/*.js'",
-    "test-cover": "nyc npm test",
-    "test-cover-submit": "nyc report --reporter=json && codecov -f coverage/*.json"
+    "test-cover": "nyc npm test"
   },
   "bin": {
     "oai-pmh": "./bin/oai-pmh"
@@ -30,13 +29,11 @@
   },
   "homepage": "https://github.com/paperhive/oai-pmh#readme",
   "devDependencies": {
-    "babel-eslint": "^10.0.1",
-    "codecov": "^3.1.0",
-    "mocha": "^6.1.4",
+    "mocha": "^12",
     "nock": "^10.0.6",
-    "nyc": "^14.1.1",
+    "nyc": "^18",
     "should": "^13.2.3",
-    "standard": "^12.0.1"
+    "standard": "^17"
   },
   "dependencies": {
     "commander": "^2.19.0",
@@ -45,10 +42,9 @@
     "request": "^2.88.0"
   },
   "standard": {
-    "env": {
-      "mocha": true
-    },
-    "parser": "babel-eslint"
+    "env": [
+      "mocha"
+    ]
   },
   "engines": {
     "node": ">=10"
